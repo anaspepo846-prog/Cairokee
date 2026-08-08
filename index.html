@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cairokee • Official Music Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg-1: #0a0614;
+  --bg-2: #13081f;
+  --purple: #8b5cf6;
+  --pink: #ec4899;
+  --cyan: #06b6d4;
+  --gold: #fbbf24;
+  --glass: rgba(255,255,255,0.045);
+  --glass-border: rgba(255,255,255,0.12);
+  --text: #f5f5f7;
+  --text-dim: #a1a1aa;
+  --glow: 0 0 40px rgba(139,92,246,0.4);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { font-family:'Cairo','Rubik',sans-serif; background:transparent; color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+/* Background */
+.bg-wrap { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.bg-img {
+  position:absolute; inset:0;
+  background:url('https://files.catbox.moe/hjj92s.jpg') center/cover no-repeat;
+  animation:bgFloat 25s ease-in-out infinite alternate;
+  filter:brightness(0.62) saturate(1.35) contrast(1.05);
+}
+@keyframes bgFloat {
+  0% { transform:scale(1) translate(0,0); }
+  100% { transform:scale(1.15) translate(-2%, 1%); }
+}
+.bg-gradient {
+  position:absolute; inset:0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(139,92,246,0.25) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(236,72,153,0.2) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(6,182,212,0.15) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(10,6,20,0.28) 0%, rgba(10,6,20,0.52) 100%);
+}
+.bg-noise {
+  position:absolute; inset:0; opacity:0.03;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+
+/* Enhanced visible background */
+.bg-img::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at center, rgba(0,0,0,0.02), rgba(10,6,20,0.22));
+  pointer-events:none;
+}
+
+/* Particles */
+.particles { position:fixed; inset:0; z-index:-1; pointer-events:none; }
+.particle {
+  position:absolute; border-radius:50%;
+  background:radial-gradient(circle, rgba(139,92,246,0.8) 0%, transparent 70%);
+  animation:rise linear infinite;
+}
+@keyframes rise {
+  from { transform:translateY(100vh) translateX(0); opacity:0; }
+  10% { opacity:1; }
+  90% { opacity:1; }
+  to { transform:translateY(-100px) translateX(100px); opacity:0; }
+}
+
+/* Header */
+.header {
+  padding:50px 24px 30px; text-align:center; position:relative;
+  animation:fadeDown 0.8s cubic-bezier(.22,1,.36,1);
+}
+@keyframes fadeDown { from {opacity:0; transform:translateY(-30px);} to {opacity:1; transform:translateY(0);} }
+.brand {
+  display:inline-flex; align-items:center; gap:14px;
+  margin-bottom:12px;
+}
+.logo-icon {
+  width:64px; height:64px; border-radius:20px;
+  background:linear-gradient(135deg, var(--purple), var(--pink));
+  display:flex; align-items:center; justify-content:center;
+  font-size:32px; font-weight:900; color:#fff;
+  box-shadow:var(--glow);
+  animation:pulseGlow 3s ease-in-out infinite;
+}
+@keyframes pulseGlow {
+  0%,100% { box-shadow:0 0 30px rgba(139,92,246,0.5), 0 0 60px rgba(236,72,153,0.2); }
+  50% { box-shadow:0 0 50px rgba(139,92,246,0.8), 0 0 100px rgba(236,72,153,0.4); }
+}
+.brand h1 {
+  font-size:clamp(2.2rem, 5vw, 3.5rem); font-weight:900;
+  background:linear-gradient(135deg, #fff 0%, #c4b5fd 50%, #f9a8d4 100%);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+  letter-spacing:-1px;
+}
+.tagline { color:var(--text-dim); font-size:1.05rem; margin-top:4px; letter-spacing:0.5px; }
+
+/* Admin Button */
+.admin-btn {
+  position:fixed; top:20px; left:20px; z-index:100;
+  width:48px; height:48px; border-radius:14px;
+  background:var(--glass); backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  color:#fff; cursor:pointer; font-size:20px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.3s ease;
+}
+.admin-btn:hover { background:var(--purple); transform:rotate(90deg) scale(1.1); }
+
+/* Search */
+.search-wrap {
+  max-width:640px; margin:20px auto 40px; padding:0 20px;
+  animation:fadeUp 1s cubic-bezier(.22,1,.36,1);
+}
+@keyframes fadeUp { from {opacity:0; transform:translateY(30px);} to {opacity:1; transform:translateY(0);} }
+.search-box {
+  position:relative; border-radius:20px;
+  background:var(--glass); backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  transition:all 0.3s ease;
+}
+.search-box:focus-within {
+  border-color:var(--purple);
+  box-shadow:0 0 0 4px rgba(139,92,246,0.15), var(--glow);
+}
+.search-box input {
+  width:100%; padding:18px 56px 18px 24px;
+  background:transparent; border:none; outline:none;
+  color:#fff; font-size:1.05rem; font-family:inherit;
+}
+.search-box input::placeholder { color:var(--text-dim); }
+.search-icon {
+  position:absolute; right:20px; top:50%; transform:translateY(-50%);
+  color:var(--purple); font-size:20px;
+}
+
+/* Stats */
+.stats {
+  max-width:1200px; margin:0 auto 40px; padding:0 20px;
+  display:flex; gap:16px; justify-content:center; flex-wrap:wrap;
+}
+.stat {
+  background:var(--glass); backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:16px; padding:14px 24px;
+  display:flex; align-items:center; gap:12px;
+  transition:all 0.3s ease;
+}
+.stat:hover { transform:translateY(-2px); border-color:var(--purple); }
+.stat-icon { font-size:24px; }
+.stat-num { font-size:1.4rem; font-weight:800; color:#fff; }
+.stat-label { font-size:0.8rem; color:var(--text-dim); }
+
+/* Grid */
+.container { max-width:1200px; margin:0 auto; padding:0 20px 80px; }
+.section-header {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:28px; flex-wrap:wrap; gap:12px;
+}
+.section-title {
+  font-size:1.6rem; font-weight:800;
+  display:flex; align-items:center; gap:10px;
+}
+.section-title::before {
+  content:''; width:4px; height:24px;
+  background:linear-gradient(180deg, var(--purple), var(--pink));
+  border-radius:2px;
+}
+.filter-pills { display:flex; gap:8px; flex-wrap:wrap; }
+.pill {
+  padding:8px 16px; border-radius:12px;
+  background:var(--glass); border:1px solid var(--glass-border);
+  color:var(--text-dim); cursor:pointer;
+  font-size:0.85rem; transition:all 0.3s ease;
+  font-family:inherit;
+}
+.pill:hover, .pill.active {
+  background:linear-gradient(135deg, var(--purple), var(--pink));
+  color:#fff; border-color:transparent;
+}
+
+.songs-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+  gap:24px;
+}
+.song-card {
+  position:relative;
+  background:var(--glass); backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:24px; overflow:hidden;
+  cursor:pointer;
+  transition:all 0.4s cubic-bezier(.22,1,.36,1);
+  animation:cardPop 0.6s cubic-bezier(.22,1,.36,1) backwards;
+}
+.song-card:nth-child(1) { animation-delay:0.05s; }
+.song-card:nth-child(2) { animation-delay:0.1s; }
+.song-card:nth-child(3) { animation-delay:0.15s; }
+.song-card:nth-child(4) { animation-delay:0.2s; }
+.song-card:nth-child(5) { animation-delay:0.25s; }
+.song-card:nth-child(6) { animation-delay:0.3s; }
+@keyframes cardPop { from {opacity:0; transform:translateY(40px) scale(0.9);} to {opacity:1; transform:translateY(0) scale(1);} }
+
+.song-card:hover {
+  transform:translateY(-8px) scale(1.02);
+  border-color:var(--purple);
+  box-shadow:0 30px 60px rgba(139,92,246,0.25);
+}
+.song-card::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg, rgba(139,92,246,0.15), rgba(236,72,153,0.15));
+  opacity:0; transition:opacity 0.4s ease; z-index:1;
+  pointer-events:none;
+}
+.song-card:hover::before { opacity:1; }
+
+.card-img-wrap { position:relative; width:100%; aspect-ratio:1; overflow:hidden; }
+.card-img {
+  width:100%; height:100%; object-fit:cover;
+  transition:transform 0.6s cubic-bezier(.22,1,.36,1);
+}
+.song-card:hover .card-img { transform:scale(1.1); }
+.card-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.9) 100%);
+  display:flex; align-items:flex-end; justify-content:center;
+  padding:20px; opacity:0; transition:opacity 0.3s ease;
+  z-index:2;
+}
+.song-card:hover .card-overlay { opacity:1; }
+.play-circle {
+  width:64px; height:64px; border-radius:50%;
+  background:linear-gradient(135deg, var(--purple), var(--pink));
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px; color:#fff;
+  box-shadow:0 10px 30px rgba(139,92,246,0.5);
+  animation:floatPlay 2s ease-in-out infinite;
+}
+@keyframes floatPlay { 0%,100% {transform:translateY(0);} 50% {transform:translateY(-6px);} }
+
+.card-info { padding:18px 20px 20px; position:relative; z-index:2; }
+.card-title {
+  font-size:1.15rem; font-weight:700; margin-bottom:4px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.card-artist { color:var(--purple); font-size:0.85rem; font-weight:600; margin-bottom:12px; }
+.card-actions { display:flex; gap:8px; }
+.btn-sm {
+  flex:1; padding:8px 12px; border-radius:10px;
+  background:rgba(255,255,255,0.05); border:1px solid var(--glass-border);
+  color:#fff; cursor:pointer;
+  font-family:inherit; font-size:0.8rem; font-weight:600;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  text-decoration:none;
+  transition:all 0.3s ease;
+}
+.btn-sm:hover { background:var(--purple); border-color:var(--purple); transform:scale(1.05); }
+.btn-sm.download:hover { background:var(--cyan); border-color:var(--cyan); }
+
+.badge-new {
+  position:absolute; top:14px; right:14px; z-index:3;
+  padding:4px 10px; border-radius:8px;
+  background:linear-gradient(135deg, var(--gold), #f59e0b);
+  color:#000; font-size:0.7rem; font-weight:800;
+  text-transform:uppercase; letter-spacing:0.5px;
+  box-shadow:0 4px 12px rgba(251,191,36,0.4);
+}
+.badge-admin {
+  position:absolute; top:14px; left:14px; z-index:3;
+  width:32px; height:32px; border-radius:10px;
+  background:rgba(0,0,0,0.6); backdrop-filter:blur(10px);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; cursor:pointer;
+  border:1px solid rgba(255,255,255,0.2);
+  transition:all 0.3s ease;
+}
+.badge-admin:hover { background:#ef4444; }
+
+.empty-state {
+  text-align:center; padding:60px 20px;
+  color:var(--text-dim);
+}
+.empty-state-icon { font-size:64px; margin-bottom:16px; opacity:0.3; }
+.empty-state h3 { font-size:1.3rem; margin-bottom:8px; color:#fff; }
+
+.no-results { display:none; }
+
+/* Full Player */
+.full-player {
+  position:fixed; inset:0; z-index:1000;
+  display:none;
+  animation:playerOpen 0.5s cubic-bezier(.22,1,.36,1);
+}
+.full-player.active { display:block; }
+@keyframes playerOpen {
+  from { transform:scale(0.9); opacity:0; filter:blur(20px); }
+  to { transform:scale(1); opacity:1; filter:blur(0); }
+}
+.fp-bg {
+  position:absolute; inset:-20px;
+  background-size:cover; background-position:center;
+  filter:blur(80px) brightness(0.3) saturate(1.5);
+  animation:bgBreath 6s ease-in-out infinite;
+}
+@keyframes bgBreath {
+  0%,100% { transform:scale(1.1); filter:blur(80px) brightness(0.3) saturate(1.5); }
+  50% { transform:scale(1.2); filter:blur(80px) brightness(0.4) saturate(1.8); }
+}
+.fp-overlay {
+  position:absolute; inset:0;
+  background:radial-gradient(circle at center, transparent 0%, rgba(10,6,20,0.85) 100%);
+}
+.fp-close {
+  position:fixed; top:24px; right:24px; z-index:10;
+  width:52px; height:52px; border-radius:16px;
+  background:var(--glass); backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  color:#fff; font-size:22px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.3s ease;
+}
+.fp-close:hover { background:#ef4444; border-color:#ef4444; transform:rotate(90deg) scale(1.1); }
+.fp-content {
+  position:relative; z-index:2;
+  height:100%; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:80px 20px 40px;
+  text-align:center;
+}
+.fp-img-wrap {
+  position:relative; margin-bottom:36px;
+  animation:imgFloat 4s ease-in-out infinite;
+}
+@keyframes imgFloat {
+  0%,100% { transform:translateY(0) rotate(0deg); }
+  50% { transform:translateY(-12px) rotate(1deg); }
+}
+.fp-img {
+  width:min(320px, 70vw); height:min(320px, 70vw);
+  border-radius:28px; object-fit:cover;
+  box-shadow:0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1);
+}
+.fp-img-wrap::before {
+  content:''; position:absolute; inset:-20px;
+  background:linear-gradient(135deg, var(--purple), var(--pink));
+  border-radius:32px; z-index:-1;
+  filter:blur(40px); opacity:0.6;
+  animation:auraPulse 3s ease-in-out infinite;
+}
+@keyframes auraPulse {
+  0%,100% { opacity:0.4; transform:scale(1); }
+  50% { opacity:0.7; transform:scale(1.1); }
+}
+.fp-title {
+  font-size:clamp(1.5rem, 4vw, 2.2rem); font-weight:800;
+  margin-bottom:6px;
+  background:linear-gradient(135deg, #fff, #e9d5ff);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.fp-artist { color:var(--purple); font-size:1.1rem; font-weight:600; margin-bottom:28px; }
+
+/* Visualizer */
+.visualizer {
+  display:flex; align-items:flex-end; justify-content:center;
+  gap:4px; height:70px; margin-bottom:28px;
+  width:100%; max-width:400px;
+}
+.vbar {
+  flex:1; max-width:6px;
+  background:linear-gradient(to top, var(--cyan), var(--purple), var(--pink));
+  border-radius:3px;
+  min-height:4px;
+  transition:height 0.15s ease;
+  box-shadow:0 0 10px currentColor;
+}
+
+/* Progress */
+.progress-wrap { width:100%; max-width:500px; margin-bottom:24px; }
+.progress-bar {
+  width:100%; height:6px;
+  background:rgba(255,255,255,0.1); border-radius:3px;
+  cursor:pointer; position:relative; overflow:hidden;
+}
+.progress-fill {
+  height:100%; border-radius:3px;
+  background:linear-gradient(90deg, var(--purple), var(--pink), var(--cyan));
+  width:0%; position:relative;
+  transition:width 0.1s linear;
+}
+.progress-fill::after {
+  content:''; position:absolute; right:-6px; top:50%; transform:translateY(-50%);
+  width:14px; height:14px; border-radius:50%;
+  background:#fff; box-shadow:0 0 12px var(--purple);
+}
+.progress-times {
+  display:flex; justify-content:space-between;
+  margin-top:10px; font-size:0.8rem; color:var(--text-dim);
+  font-variant-numeric:tabular-nums;
+}
+
+/* Controls */
+.fp-controls {
+  display:flex; align-items:center; justify-content:center; gap:24px;
+  margin-bottom:20px;
+}
+.ctrl-btn {
+  background:none; border:none; color:#fff;
+  width:52px; height:52px; border-radius:50%;
+  cursor:pointer; font-size:20px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.3s ease;
+}
+.ctrl-btn:hover { color:var(--purple); transform:scale(1.1); background:var(--glass); }
+.ctrl-main {
+  width:72px; height:72px;
+  background:linear-gradient(135deg, var(--purple), var(--pink));
+  border-radius:50%; font-size:28px;
+  box-shadow:0 10px 30px rgba(139,92,246,0.5);
+}
+.ctrl-main:hover { color:#fff; transform:scale(1.15); }
+
+.fp-extra {
+  display:flex; gap:16px;
+}
+.fp-extra-btn {
+  background:var(--glass); backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  color:#fff; padding:10px 18px; border-radius:12px;
+  cursor:pointer; font-family:inherit; font-size:0.85rem;
+  display:inline-flex; align-items:center; gap:8px;
+  text-decoration:none; transition:all 0.3s ease;
+}
+.fp-extra-btn:hover { background:var(--purple); border-color:var(--purple); }
+
+/* Modals */
+.modal {
+  position:fixed; inset:0; z-index:2000;
+  display:none; align-items:center; justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,0.8); backdrop-filter:blur(10px);
+  animation:fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+.modal.active { display:flex; }
+.modal-box {
+  width:100%; max-width:500px; max-height:90vh; overflow-y:auto;
+  background:linear-gradient(180deg, #1a0f2e, #0f0820);
+  border:1px solid var(--glass-border);
+  border-radius:24px; padding:32px;
+  animation:modalPop 0.4s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 40px 100px rgba(0,0,0,0.6), 0 0 60px rgba(139,92,246,0.2);
+}
+@keyframes modalPop { from {transform:scale(0.85) translateY(40px); opacity:0;} to {transform:scale(1) translateY(0); opacity:1;} }
+.modal-header {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:24px;
+}
+.modal-title { font-size:1.5rem; font-weight:800; }
+.modal-close {
+  width:36px; height:36px; border-radius:10px;
+  background:var(--glass); border:1px solid var(--glass-border);
+  color:#fff; cursor:pointer; font-size:16px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.3s ease;
+}
+.modal-close:hover { background:#ef4444; border-color:#ef4444; }
+
+.form-group { margin-bottom:18px; }
+.form-label {
+  display:block; margin-bottom:8px;
+  font-size:0.9rem; font-weight:600; color:#fff;
+}
+.form-input {
+  width:100%; padding:14px 16px;
+  background:rgba(0,0,0,0.3);
+  border:1px solid var(--glass-border);
+  border-radius:12px; color:#fff;
+  font-family:inherit; font-size:1rem;
+  transition:all 0.3s ease;
+}
+.form-input:focus {
+  outline:none; border-color:var(--purple);
+  box-shadow:0 0 0 3px rgba(139,92,246,0.15);
+}
+.form-hint { font-size:0.75rem; color:var(--text-dim); margin-top:6px; }
+
+.btn-primary {
+  width:100%; padding:14px; border-radius:14px;
+  background:linear-gradient(135deg, var(--purple), var(--pink));
+  border:none; color:#fff; cursor:pointer;
+  font-family:inherit; font-size:1rem; font-weight:700;
+  transition:all 0.3s ease;
+  box-shadow:0 10px 30px rgba(139,92,246,0.4);
+}
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 15px 40px rgba(139,92,246,0.6); }
+
+.modal-tabs { display:flex; gap:8px; margin-bottom:24px; }
+.tab-btn {
+  flex:1; padding:10px; border-radius:12px;
+  background:var(--glass); border:1px solid var(--glass-border);
+  color:var(--text-dim); cursor:pointer;
+  font-family:inherit; font-weight:600;
+  transition:all 0.3s ease;
+}
+.tab-btn.active { background:linear-gradient(135deg, var(--purple), var(--pink)); color:#fff; border-color:transparent; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+.data-actions { display:flex; gap:10px; margin-top:16px; }
+.data-actions button { flex:1; }
+.btn-outline {
+  padding:12px; border-radius:12px;
+  background:var(--glass); border:1px solid var(--glass-border);
+  color:#fff; cursor:pointer;
+  font-family:inherit; font-weight:600;
+  transition:all 0.3s ease;
+}
+.btn-outline:hover { border-color:var(--purple); background:rgba(139,92,246,0.15); }
+.btn-danger {
+  padding:12px; border-radius:12px;
+  background:rgba(239,68,68,0.2); border:1px solid #ef4444;
+  color:#ef4444; cursor:pointer;
+  font-family:inherit; font-weight:600;
+  transition:all 0.3s ease;
+}
+.btn-danger:hover { background:#ef4444; color:#fff; }
+
+.json-textarea {
+  width:100%; min-height:120px; padding:12px;
+  background:rgba(0,0,0,0.3);
+  border:1px solid var(--glass-border);
+  border-radius:12px; color:var(--cyan);
+  font-family:'Courier New', monospace; font-size:0.75rem;
+  resize:vertical;
+}
+
+.toast {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(100px);
+  padding:14px 24px; border-radius:14px;
+  background:linear-gradient(135deg, var(--purple), var(--pink));
+  color:#fff; font-weight:600;
+  box-shadow:0 20px 40px rgba(139,92,246,0.4);
+  z-index:3000; opacity:0;
+  transition:all 0.4s cubic-bezier(.22,1,.36,1);
+  display:flex; align-items:center; gap:10px;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.toast.error { background:linear-gradient(135deg, #ef4444, #dc2626); box-shadow:0 20px 40px rgba(239,68,68,0.4); }
+
+.fab {
+  position:fixed; bottom:24px; right:24px; z-index:90;
+  width:60px; height:60px; border-radius:18px;
+  background:linear-gradient(135deg, var(--purple), var(--pink));
+  border:none; color:#fff; cursor:pointer;
+  font-size:28px; font-weight:300;
+  display:none; align-items:center; justify-content:center;
+  box-shadow:0 10px 30px rgba(139,92,246,0.5);
+  transition:all 0.3s ease;
+}
+.fab.visible { display:flex; }
+.fab:hover { transform:scale(1.1) rotate(90deg); }
+
+/* Responsive */
+@media (max-width:640px) {
+  .header { padding:30px 16px 20px; }
+  .logo-icon { width:50px; height:50px; font-size:24px; }
+  .songs-grid { grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:14px; }
+  .card-info { padding:12px 14px 14px; }
+  .card-title { font-size:0.95rem; }
+  .card-artist { font-size:0.75rem; }
+  .card-actions { flex-direction:column; gap:6px; }
+  .fp-img { width:240px; height:240px; }
+  .admin-btn { top:12px; left:12px; width:42px; height:42px; }
+  .fab { bottom:16px; right:16px; width:54px; height:54px; }
+  .stats { gap:10px; }
+  .stat { padding:10px 16px; }
+}
+
+::-webkit-scrollbar { width:10px; }
+::-webkit-scrollbar-track { background:#0a0614; }
+::-webkit-scrollbar-thumb { background:linear-gradient(180deg, var(--purple), var(--pink)); border-radius:5px; }
+</style>
+</head>
+<body>
+
+<div class="bg-wrap">
+  <div class="bg-img"></div>
+  <div class="bg-gradient"></div>
+  <div class="bg-noise"></div>
+</div>
+<div class="particles" id="particles"></div>
+
+<button class="admin-btn" id="adminBtn" title="Admin Panel">⚙️</button>
+
+<header class="header">
+  <div class="brand">
+    <div class="logo-icon">C</div>
+    <h1>Cairokee</h1>
+  </div>
+  <p class="tagline">مكتبة كايروكي الرسمية • كل الأغاني والألبومات</p>
+</header>
+
+<div class="search-wrap">
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="ابحث عن أغنية...">
+    <span class="search-icon">🔍</span>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <span class="stat-icon">🎵</span>
+    <div>
+      <div class="stat-num" id="totalSongs">0</div>
+      <div class="stat-label">أغنية</div>
+    </div>
+  </div>
+  <div class="stat">
+    <span class="stat-icon">⚡</span>
+    <div>
+      <div class="stat-num" id="newCount">0</div>
+      <div class="stat-label">جديدة</div>
+    </div>
+  </div>
+  <div class="stat">
+    <span class="stat-icon">🎧</span>
+    <div>
+      <div class="stat-num">HQ</div>
+      <div class="stat-label">جودة عالية</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="section-header">
+    <h2 class="section-title">كل الأغاني</h2>
+    <div class="filter-pills">
+      <button class="pill active" data-filter="all">الكل</button>
+      <button class="pill" data-filter="new">جديدة</button>
+      <button class="pill" data-filter="a-z">أبجدي</button>
+    </div>
+  </div>
+  <div class="songs-grid" id="songsGrid"></div>
+  <div class="no-results empty-state" id="noResults">
+    <div class="empty-state-icon">🔍</div>
+    <h3>لا توجد نتائج</h3>
+    <p>جرب كلمة بحث مختلفة</p>
+  </div>
+</div>
+
+<button class="fab" id="fabBtn" title="إضافة أغنية">+</button>
+
+<!-- Full Player -->
+<div class="full-player" id="fullPlayer">
+  <div class="fp-bg" id="fpBg"></div>
+  <div class="fp-overlay"></div>
+  <button class="fp-close" id="fpClose">✕</button>
+  <div class="fp-content">
+    <div class="fp-img-wrap">
+      <img class="fp-img" id="fpImg" src="" alt="">
+    </div>
+    <h2 class="fp-title" id="fpTitle"></h2>
+    <p class="fp-artist">كايروكي</p>
+    <div class="visualizer" id="visualizer"></div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-times">
+        <span id="curTime">0:00</span>
+        <span id="totTime">0:00</span>
+      </div>
+    </div>
+    <div class="fp-controls">
+      <button class="ctrl-btn" id="prevBtn">⏮</button>
+      <button class="ctrl-btn ctrl-main" id="playBtn">▶</button>
+      <button class="ctrl-btn" id="nextBtn">⏭</button>
+    </div>
+    <div class="fp-extra">
+      <a class="fp-extra-btn" id="dlBtn" download>⬇ تحميل</a>
+      <button class="fp-extra-btn" id="shareBtn">🔗 مشاركة</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Modal -->
+<div class="modal" id="adminModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modalTitle">🔐 دخول الأدمن</h3>
+      <button class="modal-close" data-close="adminModal">✕</button>
+    </div>
+
+    <div id="loginView">
+      <div class="form-group">
+        <label class="form-label">كلمة السر</label>
+        <input type="password" class="form-input" id="adminPass" placeholder="">
+      </div>
+      <button class="btn-primary" id="loginBtn">دخول</button>
+    </div>
+
+    <div id="adminView" style="display:none;">
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="add">➕ إضافة</button>
+        <button class="tab-btn" data-tab="manage">📋 إدارة</button>
+        <button class="tab-btn" data-tab="data">💾 البيانات</button>
+      </div>
+
+      <div class="tab-content active" id="tab-add">
+        <div class="form-group">
+          <label class="form-label">اسم الأغنية</label>
+          <input type="text" class="form-input" id="newName" placeholder="مثال: مصراوي">
+        </div>
+        <div class="form-group">
+          <label class="form-label">رابط الصورة</label>
+          <input type="url" class="form-input" id="newImg" placeholder="https://...">
+          <div class="form-hint">ضع رابط صورة (jpg/png)</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">رابط الأغنية (MP3)</label>
+          <input type="url" class="form-input" id="newAudio" placeholder="https://...mp3">
+          <div class="form-hint">ضع رابط مباشر لملف MP3</div>
+        </div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="newIsNew" checked>
+            <span class="form-label" style="margin:0;">وضع علامة "جديدة"</span>
+          </label>
+        </div>
+        <button class="btn-primary" id="addSongBtn">➕ إضافة الأغنية</button>
+      </div>
+
+      <div class="tab-content" id="tab-manage">
+        <div id="manageList"></div>
+      </div>
+
+      <div class="tab-content" id="tab-data">
+        <p style="color:var(--text-dim); margin-bottom:12px; font-size:0.9rem;">
+          صدّر بياناتك وشاركها مع الزوار. ضع الكود في ملف JSON واستورده على أي جهاز.
+        </p>
+        <div class="data-actions">
+          <button class="btn-outline" id="exportBtn">📤 تصدير</button>
+          <button class="btn-outline" id="copyBtn">📋 نسخ</button>
+        </div>
+        <textarea class="json-textarea" id="jsonData" placeholder="ضع كود JSON هنا للاستيراد..." style="margin-top:16px;"></textarea>
+        <div class="data-actions">
+          <button class="btn-outline" id="importBtn">📥 استيراد</button>
+          <button class="btn-danger" id="resetBtn">🗑 حذف الكل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<audio id="audio"></audio>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+// ===== Default Songs =====
+const DEFAULT_SONGS = [
+{ id:1, name:'الواد بتاع مزيكا', img:'https://files.catbox.moe/xr62o4.png', audio:'https://files.catbox.moe/ltn5db.mp3', isNew:false, date:Date.now()-100000 },
+{ id:2, name:'مصراوي', img:'https://files.catbox.moe/xr62o4.png', audio:'https://files.catbox.moe/h50k38.mp3', isNew:false, date:Date.now()-200000 }
+];
+const ADMIN_PASS = '11';
+const STORAGE_KEY = 'cairokee_songs_v2';
+const AUTH_KEY = 'cairokee_admin_auth';
+
+// ===== State =====
+let songs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_SONGS;
+let currentFilter = 'all';
+let currentSongIndex = 0;
+let isAdmin = localStorage.getItem(AUTH_KEY) === '1';
+let isPlaying = false;
+let vizInterval = null;
+
+const audio = document.getElementById('audio');
+const fullPlayer = document.getElementById('fullPlayer');
+const grid = document.getElementById('songsGrid');
+
+// ===== Particles =====
+(function createParticles() {
+const p = document.getElementById('particles');
+for (let i=0; i<25; i++) {
+const el = document.createElement('div');
+el.className = 'particle';
+el.style.cssText = `
+left:${Math.random()*100}%;
+width:${Math.random()*4+2}px; height:${Math.random()*4+2}px;
+animation-duration:${Math.random()*15+10}s;
+animation-delay:${Math.random()*10}s;
+`;
+p.appendChild(el);
+}
+})();
+
+// ===== Visualizer Bars =====
+(function createViz() {
+const v = document.getElementById('visualizer');
+for (let i=0; i<40; i++) {
+const b = document.createElement('div');
+b.className = 'vbar';
+b.style.height = '4px';
+v.appendChild(b);
+}
+})();
+
+// ===== Toast =====
+function toast(msg, type='success') {
+const t = document.getElementById('toast');
+t.textContent = msg;
+t.className = 'toast show' + (type==='error'?' error':'');
+setTimeout(() => t.className = 'toast', 3000);
+}
+
+// ===== Save =====
+function save() {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+}
+
+// ===== Render =====
+function render() {
+const q = document.getElementById('searchInput').value.trim().toLowerCase();
+let filtered = songs.filter(s => s.name.toLowerCase().includes(q));
+
+if (currentFilter === 'new') filtered = filtered.filter(s => s.isNew);
+if (currentFilter === 'a-z') filtered.sort((a,b) => a.name.localeCompare(b.name, 'ar'));
+
+grid.innerHTML = '';
+if (filtered.length === 0) {
+document.getElementById('noResults').style.display = 'block';
+} else {
+document.getElementById('noResults').style.display = 'none';
+filtered.forEach((s, i) => {
+const realIdx = songs.findIndex(x => x.id === s.id);
+const card = document.createElement('div');
+card.className = 'song-card';
+card.innerHTML = `
+${s.isNew ? '<span class="badge-new">جديدة</span>' : ''}
+${isAdmin ? `<span class="badge-admin" data-delete="${realIdx}" title="حذف">🗑</span>` : ''}
+<div class="card-img-wrap">
+<img class="card-img" src="${s.img}" alt="${s.name}" onerror="this.src='https://via.placeholder.com/400x400/8b5cf6/ffffff?text=Cairokee'">
+<div class="card-overlay"><div class="play-circle">▶</div></div>
+</div>
+<div class="card-info">
+<div class="card-title">${s.name}</div>
+<div class="card-artist">كايروكي</div>
+<div class="card-actions">
+<button class="btn-sm" data-play="${realIdx}">▶ تشغيل</button>
+<a class="btn-sm download" href="${s.audio}" download>⬇ تحميل</a>
+</div>
+</div>
+`;
+grid.appendChild(card);
+});
+}
+
+document.getElementById('totalSongs').textContent = songs.length;
+document.getElementById('newCount').textContent = songs.filter(s => s.isNew).length;
+document.getElementById('fabBtn').classList.toggle('visible', isAdmin);
+
+// Admin delete buttons
+document.querySelectorAll('[data-delete]').forEach(btn => {
+btn.addEventListener('click', (e) => {
+e.stopPropagation();
+const idx = parseInt(btn.dataset.delete);
+if (confirm('حذف هذه الأغنية؟')) {
+songs.splice(idx, 1);
+save();
+render();
+toast('تم الحذف ✅');
+}
+});
+});
+
+// Play buttons
+document.querySelectorAll('[data-play]').forEach(btn => {
+btn.addEventListener('click', (e) => {
+e.stopPropagation();
+openPlayer(parseInt(btn.dataset.play));
+});
+});
+document.querySelectorAll('.song-card').forEach((card, i) => {
+card.addEventListener('click', () => {
+const realIdx = parseInt(card.querySelector('[data-play]').dataset.play);
+openPlayer(realIdx);
+});
+});
+}
+
+// ===== Player =====
+function openPlayer(idx) {
+currentSongIndex = idx;
+const s = songs[idx];
+document.getElementById('fpImg').src = s.img;
+document.getElementById('fpBg').style.backgroundImage = `url('${s.img}')`;
+document.getElementById('fpTitle').textContent = s.name;
+document.getElementById('dlBtn').href = s.audio;
+audio.src = s.audio;
+audio.play();
+isPlaying = true;
+document.getElementById('playBtn').textContent = '⏸';
+fullPlayer.classList.add('active');
+document.body.style.overflow = 'hidden';
+}
+
+function closePlayer() {
+audio.pause();
+isPlaying = false;
+fullPlayer.classList.remove('active');
+document.body.style.overflow = '';
+clearInterval(vizInterval);
+}
+
+document.getElementById('fpClose').addEventListener('click', closePlayer);
+document.getElementById('playBtn').addEventListener('click', () => {
+if (isPlaying) { audio.pause(); isPlaying=false; document.getElementById('playBtn').textContent='▶'; }
+else { audio.play(); isPlaying=true; document.getElementById('playBtn').textContent='⏸'; }
+});
+document.getElementById('prevBtn').addEventListener('click', () => {
+currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
+openPlayer(currentSongIndex);
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+currentSongIndex = (currentSongIndex + 1) % songs.length;
+openPlayer(currentSongIndex);
+});
+document.getElementById('shareBtn').addEventListener('click', () => {
+const s = songs[currentSongIndex];
+if (navigator.share) {
+navigator.share({ title:s.name, text:`استمع إلى ${s.name} - كايروكي`, url:location.href });
+} else {
+navigator.clipboard.writeText(`${s.name} - كايروكي • ${location.href}`);
+toast('تم نسخ الرابط 🔗');
+}
+});
+
+// Progress
+audio.addEventListener('timeupdate', () => {
+if (audio.duration) {
+document.getElementById('progressFill').style.width = (audio.currentTime/audio.duration*100)+'%';
+document.getElementById('curTime').textContent = fmt(audio.currentTime);
+}
+});
+audio.addEventListener('loadedmetadata', () => {
+document.getElementById('totTime').textContent = fmt(audio.duration);
+});
+document.getElementById('progressBar').addEventListener('click', (e) => {
+const r = e.currentTarget.getBoundingClientRect();
+const ratio = (e.clientX - r.left) / r.width;
+if (audio.duration) audio.currentTime = ratio * audio.duration;
+});
+audio.addEventListener('ended', () => {
+currentSongIndex = (currentSongIndex + 1) % songs.length;
+openPlayer(currentSongIndex);
+});
+
+function fmt(s) {
+const m = Math.floor(s/60), sec = Math.floor(s%60);
+return m+':'+(sec<10?'0':'')+sec;
+}
+
+// Visualizer
+function startViz() {
+const bars = document.querySelectorAll('.vbar');
+clearInterval(vizInterval);
+vizInterval = setInterval(() => {
+bars.forEach(b => {
+b.style.height = (isPlaying ? Math.random()*55+5 : 4) + 'px';
+});
+}, 120);
+}
+audio.addEventListener('play', startViz);
+audio.addEventListener('pause', () => {
+document.querySelectorAll('.vbar').forEach(b => b.style.height = '4px');
+});
+startViz();
+
+// ===== Admin =====
+const adminModal = document.getElementById('adminModal');
+document.getElementById('adminBtn').addEventListener('click', () => {
+adminModal.classList.add('active');
+if (isAdmin) showAdminView();
+});
+document.querySelectorAll('[data-close]').forEach(b => {
+b.addEventListener('click', () => {
+document.getElementById(b.dataset.close).classList.remove('active');
+});
+});
+adminModal.addEventListener('click', (e) => {
+if (e.target === adminModal) adminModal.classList.remove('active');
+});
+
+document.getElementById('loginBtn').addEventListener('click', () => {
+const pass = document.getElementById('adminPass').value;
+if (pass === ADMIN_PASS) {
+isAdmin = true;
+localStorage.setItem(AUTH_KEY, '1');
+showAdminView();
+toast('أهلاً بيك أدمن! 👑');
+render();
+} else {
+toast('كلمة سر خاطئة ❌', 'error');
+}
+});
+document.getElementById('adminPass').addEventListener('keydown', e => {
+if (e.key==='Enter') document.getElementById('loginBtn').click();
+});
+
+function showAdminView() {
+document.getElementById('loginView').style.display = 'none';
+document.getElementById('adminView').style.display = 'block';
+document.getElementById('modalTitle').textContent = '👑 لوحة الأدمن';
+renderManage();
+}
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(b => {
+b.addEventListener('click', () => {
+document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+b.classList.add('active');
+document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+});
+});
+
+// Add Song
+document.getElementById('addSongBtn').addEventListener('click', () => {
+const name = document.getElementById('newName').value.trim();
+const img = document.getElementById('newImg').value.trim();
+const aud = document.getElementById('newAudio').value.trim();
+const isNew = document.getElementById('newIsNew').checked;
+
+if (!name || !img || !aud) {
+toast('املأ كل البيانات ⚠️', 'error');
+return;
+}
+songs.unshift({
+id: Date.now(),
+name, img, audio:aud, isNew, date:Date.now()
+});
+save();
+render();
+document.getElementById('newName').value = '';
+document.getElementById('newImg').value = '';
+document.getElementById('newAudio').value = '';
+toast('تمت الإضافة بنجاح! 🎉');
+renderManage();
+});
+
+// Manage List
+function renderManage() {
+const list = document.getElementById('manageList');
+if (songs.length === 0) {
+list.innerHTML = '<p style="text-align:center; color:var(--text-dim); padding:20px;">لا توجد أغاني</p>';
+return;
+}
+list.innerHTML = songs.map((s, i) => `
+<div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--glass); border-radius:12px; margin-bottom:8px;">
+<img src="${s.img}" style="width:48px; height:48px; border-radius:10px; object-fit:cover;">
+<div style="flex:1; min-width:0;">
+<div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.name}</div>
+<div style="font-size:0.75rem; color:var(--text-dim);">${s.isNew?'🆕 جديدة':'عادية'}</div>
+</div>
+<button class="btn-danger" style="padding:8px 12px; font-size:0.8rem;" data-del-m="${i}">🗑</button>
+</div>
+`).join('');
+document.querySelectorAll('[data-del-m]').forEach(b => {
+b.addEventListener('click', () => {
+if (confirm('حذف؟')) {
+songs.splice(parseInt(b.dataset.delM), 1);
+save(); render(); renderManage();
+toast('تم الحذف ✅');
+}
+});
+});
+}
+
+// Export/Import
+document.getElementById('exportBtn').addEventListener('click', () => {
+document.getElementById('jsonData').value = JSON.stringify(songs, null, 2);
+toast('تم التصدير ✅');
+});
+document.getElementById('copyBtn').addEventListener('click', () => {
+navigator.clipboard.writeText(JSON.stringify(songs, null, 2));
+toast('تم النسخ 📋');
+});
+document.getElementById('importBtn').addEventListener('click', () => {
+try {
+const data = JSON.parse(document.getElementById('jsonData').value);
+if (Array.isArray(data)) {
+songs = data;
+save(); render(); renderManage();
+toast('تم الاستيراد ✅');
+} else throw new Error();
+} catch { toast('JSON غير صالح ❌', 'error'); }
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+if (confirm('حذف كل الأغاني والرجوع للأساسية؟')) {
+songs = DEFAULT_SONGS;
+save(); render(); renderManage();
+toast('تم إعادة الضبط 🔄');
+}
+});
+
+// Search & Filter
+document.getElementById('searchInput').addEventListener('input', render);
+document.querySelectorAll('.pill').forEach(p => {
+p.addEventListener('click', () => {
+document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+p.classList.add('active');
+currentFilter = p.dataset.filter;
+render();
+});
+});
+
+// FAB
+document.getElementById('fabBtn').addEventListener('click', () => {
+adminModal.classList.add('active');
+showAdminView();
+document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+document.querySelector('[data-tab="add"]').classList.add('active');
+document.getElementById('tab-add').classList.add('active');
+});
+
+// Init
+render();
+</script>
+
+</body>
+</html>
